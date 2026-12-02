@@ -82,11 +82,6 @@
       background: #2c204d;
     }
 
-    .nav-btn:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
-    }
-
     .week-label {
       font-weight: 700;
       color: #b598ff;
@@ -115,7 +110,7 @@
       transition: 0.15s ease;
     }
 
-    .day-btn:hover:not(:disabled) {
+    .day-btn:hover {
       border-color: #8b6cff;
       transform: translateY(-1px);
     }
@@ -124,11 +119,6 @@
       background: #7854f7;
       border-color: #a98eff;
       box-shadow: 0 0 20px rgba(120, 84, 247, 0.45);
-    }
-
-    .day-btn:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
     }
 
     .day-name {
@@ -153,7 +143,7 @@
 
     .slots-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 10px;
       margin-bottom: 20px;
     }
@@ -162,21 +152,44 @@
       background: #1d1533;
       border: 1px solid #322654;
       border-radius: 12px;
-      padding: 12px 8px;
+      padding: 12px 10px;
       color: #ffffff;
       font-size: 0.95rem;
       font-weight: 700;
       cursor: pointer;
       transition: 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
     }
 
-    .slot-btn:hover {
+    .slot-btn:hover:not(:disabled) {
       border-color: #8b6cff;
     }
 
     .slot-btn.active {
       background: #7854f7;
       border-color: #a98eff;
+    }
+
+    .slot-btn.booked {
+      background: rgba(239, 68, 68, 0.1);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      cursor: not-allowed;
+      opacity: 0.72;
+    }
+
+    .booked-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(239, 68, 68, 0.2);
+      color: #fecaca;
     }
 
     .field {
@@ -314,11 +327,11 @@
       </div>
 
       <div id="daysGrid" class="days-grid"></div>
-      <div class="hint">Wybierz dzień, aby zobaczyć wolne godziny.</div>
+      <div class="hint">Wybierz dzień, aby zobaczyć godziny i ich dostępność.</div>
 
       <div class="section-title">2. Dostępne godziny</div>
       <div id="slotsGrid" class="slots-grid">
-        <div class="hint" style="grid-column: 1 / -1; margin-bottom: 0;">Wybierz dzień, aby pobrać wolne terminy.</div>
+        <div class="hint" style="grid-column: 1 / -1; margin-bottom: 0;">Wybierz dzień, aby pobrać terminy.</div>
       </div>
 
       <div class="field">
@@ -397,12 +410,17 @@
       return `${monday.getDate()} ${MONTHS_GENITIVE[m1]} – ${sunday.getDate()} ${MONTHS_GENITIVE[m2]} ${y2}`;
     }
 
-    function extractSlotLabel(slot) {
-      if (typeof slot === "string") return slot;
-      if (slot && typeof slot === "object") {
-        return String(slot.time || slot.hour || slot.label || slot.value || slot.slot || "").trim();
+    function normalizeSlot(slot) {
+      if (typeof slot === "string") {
+        return { time: slot, available: true };
       }
-      return String(slot || "");
+      if (slot && typeof slot === "object") {
+        return {
+          time: String(slot.time || "").trim(),
+          available: slot.available !== false
+        };
+      }
+      return { time: "", available: false };
     }
 
     let currentMonday = getMonday(new Date());
@@ -451,7 +469,7 @@
 
     async function loadSlots(dateIso) {
       clearStatus();
-      slotsGrid.innerHTML = `<div class="hint" style="grid-column: 1 / -1; margin-bottom: 0;">Ładowanie wolnych godzin...</div>`;
+      slotsGrid.innerHTML = `<div class="hint" style="grid-column: 1 / -1; margin-bottom: 0;">Ładowanie godzin...</div>`;
 
       try {
         const res = await fetch(`${API_URL}?action=getSlots&date=${encodeURIComponent(dateIso)}`);
@@ -462,26 +480,33 @@
         }
 
         const rawSlots = Array.isArray(json.data) ? json.data : [];
-        const slots = rawSlots.map(extractSlotLabel).filter(Boolean);
+        const slots = rawSlots.map(normalizeSlot).filter((s) => s.time);
 
         if (slots.length === 0) {
-          slotsGrid.innerHTML = `<div class="hint" style="grid-column: 1 / -1; margin-bottom: 0;">Brak wolnych godzin w wybranym dniu.</div>`;
+          slotsGrid.innerHTML = `<div class="hint" style="grid-column: 1 / -1; margin-bottom: 0;">Brak godzin w wybranym dniu.</div>`;
           return;
         }
 
         slotsGrid.innerHTML = "";
-        slots.forEach((timeLabel) => {
+        slots.forEach((slot) => {
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.className = "slot-btn" + (selectedTime === timeLabel ? " active" : "");
-          btn.textContent = timeLabel;
 
-          btn.addEventListener("click", () => {
-            document.querySelectorAll(".slot-btn").forEach((el) => el.classList.remove("active"));
-            btn.classList.add("active");
-            selectedTime = timeLabel;
-            updateSubmitState();
-          });
+          if (!slot.available) {
+            btn.className = "slot-btn booked";
+            btn.disabled = true;
+            btn.innerHTML = `<span>${slot.time}</span><span class="booked-tag">Zajęte</span>`;
+          } else {
+            btn.className = "slot-btn" + (selectedTime === slot.time ? " active" : "");
+            btn.textContent = slot.time;
+
+            btn.addEventListener("click", () => {
+              document.querySelectorAll(".slot-btn:not(.booked)").forEach((el) => el.classList.remove("active"));
+              btn.classList.add("active");
+              selectedTime = slot.time;
+              updateSubmitState();
+            });
+          }
 
           slotsGrid.appendChild(btn);
         });
@@ -523,7 +548,7 @@
       submitBtn.disabled = true;
 
       try {
-        const result = await postApi({
+        const message = await postApi({
           action: "reserve",
           date: selectedDate,
           time: selectedTime,
@@ -531,11 +556,7 @@
           discord: discordInput.value.trim()
         });
 
-        showStatus(
-          "ok",
-          `Zarezerwowano termin: ${selectedDate} o ${selectedTime}.` +
-          (result && result.id ? `\nID: ${result.id}` : "")
-        );
+        showStatus("ok", typeof message === "string" ? message : `Zarezerwowano termin: ${selectedDate} o ${selectedTime}.`);
         nameInput.value = "";
         discordInput.value = "";
         selectedTime = "";
