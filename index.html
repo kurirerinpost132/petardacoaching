@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Konsultacje — Rezerwacje</title>
+  <title>Konsultacje</title>
   <style>
     * {
       box-sizing: border-box;
@@ -19,104 +19,220 @@
       display: flex;
       justify-content: center;
       align-items: flex-start;
-      padding: 32px 16px;
+      padding: 28px 16px;
     }
 
-    .container {
+    .card {
       width: 100%;
       max-width: 560px;
-      background: #141022;
-      border: 1px solid #292142;
-      border-radius: 16px;
-      padding: 24px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      background: #140f24;
+      border: 1px solid #2b2147;
+      border-radius: 18px;
+      padding: 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
     }
 
     h1 {
-      font-size: 1.5rem;
-      margin-bottom: 6px;
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #9e7bff;
+      text-transform: uppercase;
+      margin-bottom: 8px;
     }
 
-    .subtitle {
-      color: #a79ec2;
-      font-size: 0.92rem;
-      margin-bottom: 22px;
-    }
-
-    .field {
-      margin-bottom: 16px;
-    }
-
-    label {
-      display: block;
-      font-size: 0.88rem;
-      color: #d6cfe8;
-      margin-bottom: 6px;
-    }
-
-    input, select, button {
-      width: 100%;
-      border-radius: 10px;
-      border: 1px solid #2e254b;
-      background: #0d0a17;
-      color: #ffffff;
-      padding: 11px 13px;
+    .lead {
+      color: #b7aed4;
       font-size: 0.96rem;
+      margin-bottom: 24px;
     }
 
-    input:focus, select:focus {
-      outline: none;
-      border-color: #7c5cff;
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 12px;
+    }
+
+    .week-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .nav-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      border: 1px solid #392c5e;
+      background: #22193b;
+      color: #ffffff;
+      font-size: 1.25rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.15s ease;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      border-color: #8c6eff;
+      background: #2c204d;
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .week-label {
+      font-weight: 700;
+      color: #b598ff;
+      font-size: 0.98rem;
+      text-align: center;
+    }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .day-btn {
+      background: #1d1533;
+      border: 1px solid #322654;
+      border-radius: 14px;
+      padding: 14px 8px;
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: 0.15s ease;
+    }
+
+    .day-btn:hover:not(:disabled) {
+      border-color: #8b6cff;
+      transform: translateY(-1px);
+    }
+
+    .day-btn.active {
+      background: #7854f7;
+      border-color: #a98eff;
+      box-shadow: 0 0 20px rgba(120, 84, 247, 0.45);
+    }
+
+    .day-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .day-name {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #c8bfe3;
+      text-transform: uppercase;
+    }
+
+    .day-num {
+      font-size: 1.35rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .hint {
+      color: #968cb5;
+      font-size: 0.85rem;
+      margin-bottom: 20px;
     }
 
     .slots-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(95px, 1fr));
-      gap: 8px;
-      margin-top: 8px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
     }
 
     .slot-btn {
-      padding: 9px 8px;
-      font-size: 0.9rem;
-      background: #1a142e;
-      border: 1px solid #322854;
+      background: #1d1533;
+      border: 1px solid #322654;
+      border-radius: 12px;
+      padding: 12px 8px;
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 700;
       cursor: pointer;
       transition: 0.15s ease;
     }
 
     .slot-btn:hover {
-      border-color: #8d72ff;
+      border-color: #8b6cff;
     }
 
     .slot-btn.active {
-      background: #6d4aff;
-      border-color: #9b82ff;
-      font-weight: 600;
+      background: #7854f7;
+      border-color: #a98eff;
     }
 
-    .primary-btn {
-      margin-top: 8px;
-      background: #6d4aff;
+    .field {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    input {
+      width: 100%;
+      background: #0d0918;
+      border: 1px solid #312552;
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: #ffffff;
+      font-size: 0.96rem;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #8b6cff;
+    }
+
+    .submit-btn {
+      width: 100%;
+      margin-top: 6px;
+      padding: 13px 16px;
+      border-radius: 12px;
       border: none;
-      font-weight: 600;
+      background: #7854f7;
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 700;
       cursor: pointer;
       transition: 0.15s ease;
     }
 
-    .primary-btn:hover:not(:disabled) {
-      background: #7e5eff;
+    .submit-btn:hover:not(:disabled) {
+      background: #8867ff;
     }
 
-    .primary-btn:disabled {
-      opacity: 0.55;
+    .submit-btn:disabled {
+      opacity: 0.5;
       cursor: not-allowed;
     }
 
     .status {
       margin-top: 14px;
-      padding: 11px 13px;
-      border-radius: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
       font-size: 0.9rem;
       display: none;
       white-space: pre-wrap;
@@ -128,25 +244,20 @@
 
     .status.ok {
       background: rgba(34, 197, 94, 0.14);
-      border: 1px solid rgba(34, 197, 94, 0.4);
+      border: 1px solid rgba(34, 197, 94, 0.45);
       color: #86efac;
     }
 
     .status.err {
       background: rgba(239, 68, 68, 0.14);
-      border: 1px solid rgba(239, 68, 68, 0.4);
+      border: 1px solid rgba(239, 68, 68, 0.45);
       color: #fca5a5;
-    }
-
-    .muted {
-      color: #8f86ab;
-      font-size: 0.86rem;
     }
 
     .admin-box {
       margin-top: 26px;
       padding-top: 18px;
-      border-top: 1px solid #261e3e;
+      border-top: 1px solid #281e42;
     }
 
     .admin-row {
@@ -154,23 +265,23 @@
       gap: 8px;
     }
 
-    .admin-row input {
-      flex: 1;
-    }
-
     .admin-row button {
-      width: auto;
-      padding: 11px 16px;
-      background: #221b3b;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid #392c5e;
+      background: #22193b;
+      color: #ffffff;
+      font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .booking-item {
-      background: #0d0a17;
-      border: 1px solid #282042;
-      border-radius: 10px;
-      padding: 10px 12px;
       margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #0d0918;
+      border: 1px solid #2b2147;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -179,42 +290,48 @@
     }
 
     .cancel-btn {
-      width: auto;
       padding: 6px 10px;
-      font-size: 0.8rem;
+      border-radius: 8px;
+      border: 1px solid #6b2437;
       background: #3b1620;
-      border-color: #6b2437;
+      color: #ffffff;
+      font-size: 0.8rem;
       cursor: pointer;
     }
   </style>
 </head>
 <body>
-  <div class="container">
+  <div class="card">
     <h1>Konsultacje</h1>
-    <p class="subtitle">Wybierz dzień, godzinę i wpisz swoje dane, aby zarezerwować termin.</p>
+    <p class="lead">Zarezerwuj swoją konsultację. Wybierz dzień oraz dogodną godzinę.</p>
 
     <form id="bookingForm">
-      <div class="field">
-        <label for="dateInput">Data konsultacji</label>
-        <input type="date" id="dateInput" required />
+      <div class="section-title">1. Wybierz dzień konsultacji</div>
+      <div class="week-nav">
+        <button type="button" id="prevWeekBtn" class="nav-btn" aria-label="Poprzedni tydzień">&lt;</button>
+        <div id="weekLabel" class="week-label"></div>
+        <button type="button" id="nextWeekBtn" class="nav-btn" aria-label="Następny tydzień">&gt;</button>
+      </div>
+
+      <div id="daysGrid" class="days-grid"></div>
+      <div class="hint">Wybierz dzień, aby zobaczyć wolne godziny.</div>
+
+      <div class="section-title">2. Dostępne godziny</div>
+      <div id="slotsGrid" class="slots-grid">
+        <div class="hint" style="grid-column: 1 / -1; margin-bottom: 0;">Wybierz dzień, aby pobrać wolne terminy.</div>
       </div>
 
       <div class="field">
-        <label>Dostępne godziny</label>
-        <div id="slotsBox" class="muted">Wybierz datę, aby pobrać wolne terminy.</div>
+        <label for="nameInput">3. Twoje imię</label>
+        <input type="text" id="nameInput" placeholder="Wpisz swoje imię" required />
       </div>
 
       <div class="field">
-        <label for="nameInput">Imię</label>
-        <input type="text" id="nameInput" placeholder="Twoje imię" required />
-      </div>
-
-      <div class="field">
-        <label for="discordInput">Discord</label>
+        <label for="discordInput">4. Twój Discord</label>
         <input type="text" id="discordInput" placeholder="np. nazwa_uzytkownika" required />
       </div>
 
-      <button type="submit" id="submitBtn" class="primary-btn" disabled>Zarezerwuj termin</button>
+      <button type="submit" id="submitBtn" class="submit-btn" disabled>Zarezerwuj termin</button>
     </form>
 
     <div id="statusBox" class="status"></div>
@@ -232,8 +349,17 @@
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbysxneC2T3Ye1tLfvN9KA4EA6mlsEgDVvryugIeLqNsxKuzywL2xOVQWedbJTG9RTMDEA/exec";
 
-    const dateInput = document.getElementById("dateInput");
-    const slotsBox = document.getElementById("slotsBox");
+    const DAY_NAMES = ["PON", "WT", "ŚR", "CZW", "PT", "SOB", "NIEDZ"];
+    const MONTHS_GENITIVE = [
+      "stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca",
+      "lipca", "sierpnia", "września", "października", "listopada", "grudnia"
+    ];
+
+    const weekLabel = document.getElementById("weekLabel");
+    const daysGrid = document.getElementById("daysGrid");
+    const slotsGrid = document.getElementById("slotsGrid");
+    const prevWeekBtn = document.getElementById("prevWeekBtn");
+    const nextWeekBtn = document.getElementById("nextWeekBtn");
     const nameInput = document.getElementById("nameInput");
     const discordInput = document.getElementById("discordInput");
     const submitBtn = document.getElementById("submitBtn");
@@ -242,6 +368,45 @@
     const loadAdminBtn = document.getElementById("loadAdminBtn");
     const adminListBox = document.getElementById("adminListBox");
 
+    function getMonday(dateObj) {
+      const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+      const day = d.getDay();
+      const diff = day === 0 ? -6 : 1 - day;
+      d.setDate(d.getDate() + diff);
+      return d;
+    }
+
+    function formatIsoDate(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatWeekRange(monday) {
+      const sunday = new Date(monday);
+      sunday.setDate(monday.getDate() + 6);
+
+      const m1 = monday.getMonth();
+      const m2 = sunday.getMonth();
+      const y2 = sunday.getFullYear();
+
+      if (m1 === m2) {
+        return `${monday.getDate()}–${sunday.getDate()} ${MONTHS_GENITIVE[m2]} ${y2}`;
+      }
+      return `${monday.getDate()} ${MONTHS_GENITIVE[m1]} – ${sunday.getDate()} ${MONTHS_GENITIVE[m2]} ${y2}`;
+    }
+
+    function extractSlotLabel(slot) {
+      if (typeof slot === "string") return slot;
+      if (slot && typeof slot === "object") {
+        return String(slot.time || slot.hour || slot.label || slot.value || slot.slot || "").trim();
+      }
+      return String(slot || "");
+    }
+
+    let currentMonday = getMonday(new Date());
+    let selectedDate = "";
     let selectedTime = "";
 
     function showStatus(type, msg) {
@@ -255,58 +420,73 @@
     }
 
     function updateSubmitState() {
-      submitBtn.disabled = !(dateInput.value && selectedTime && nameInput.value.trim() && discordInput.value.trim());
+      submitBtn.disabled = !(selectedDate && selectedTime && nameInput.value.trim() && discordInput.value.trim());
     }
 
-    async function loadSlots() {
-      selectedTime = "";
-      updateSubmitState();
-      clearStatus();
+    function renderWeek() {
+      weekLabel.textContent = formatWeekRange(currentMonday);
+      daysGrid.innerHTML = "";
 
-      const dateVal = dateInput.value;
-      if (!dateVal) {
-        slotsBox.className = "muted";
-        slotsBox.textContent = "Wybierz datę, aby pobrać wolne terminy.";
-        return;
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(currentMonday);
+        d.setDate(currentMonday.getDate() + i);
+        const iso = formatIsoDate(d);
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "day-btn" + (selectedDate === iso ? " active" : "");
+        btn.innerHTML = `<span class="day-name">${DAY_NAMES[i]}</span><span class="day-num">${d.getDate()}</span>`;
+
+        btn.addEventListener("click", () => {
+          selectedDate = iso;
+          selectedTime = "";
+          updateSubmitState();
+          renderWeek();
+          loadSlots(iso);
+        });
+
+        daysGrid.appendChild(btn);
       }
+    }
 
-      slotsBox.className = "muted";
-      slotsBox.textContent = "Ładowanie wolnych godzin...";
+    async function loadSlots(dateIso) {
+      clearStatus();
+      slotsGrid.innerHTML = `<div class="hint" style="grid-column: 1 / -1; margin-bottom: 0;">Ładowanie wolnych godzin...</div>`;
 
       try {
-        const res = await fetch(`${API_URL}?action=getSlots&date=${encodeURIComponent(dateVal)}`);
+        const res = await fetch(`${API_URL}?action=getSlots&date=${encodeURIComponent(dateIso)}`);
         const json = await res.json();
 
         if (!json.ok) {
           throw new Error(json.error || "Nie udało się pobrać godzin.");
         }
 
-        const slots = Array.isArray(json.data) ? json.data : [];
+        const rawSlots = Array.isArray(json.data) ? json.data : [];
+        const slots = rawSlots.map(extractSlotLabel).filter(Boolean);
+
         if (slots.length === 0) {
-          slotsBox.className = "muted";
-          slotsBox.textContent = "Brak wolnych godzin w wybranym dniu.";
+          slotsGrid.innerHTML = `<div class="hint" style="grid-column: 1 / -1; margin-bottom: 0;">Brak wolnych godzin w wybranym dniu.</div>`;
           return;
         }
 
-        slotsBox.className = "slots-grid";
-        slotsBox.innerHTML = "";
-
-        slots.forEach((time) => {
+        slotsGrid.innerHTML = "";
+        slots.forEach((timeLabel) => {
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.className = "slot-btn";
-          btn.textContent = time;
+          btn.className = "slot-btn" + (selectedTime === timeLabel ? " active" : "");
+          btn.textContent = timeLabel;
+
           btn.addEventListener("click", () => {
             document.querySelectorAll(".slot-btn").forEach((el) => el.classList.remove("active"));
             btn.classList.add("active");
-            selectedTime = time;
+            selectedTime = timeLabel;
             updateSubmitState();
           });
-          slotsBox.appendChild(btn);
+
+          slotsGrid.appendChild(btn);
         });
       } catch (err) {
-        slotsBox.className = "muted";
-        slotsBox.textContent = "Nie udało się załadować terminów.";
+        slotsGrid.innerHTML = `<div class="hint" style="grid-column: 1 / -1; margin-bottom: 0;">Nie udało się załadować godzin.</div>`;
         showStatus("err", err.message || String(err));
       }
     }
@@ -324,7 +504,16 @@
       return json.data;
     }
 
-    dateInput.addEventListener("change", loadSlots);
+    prevWeekBtn.addEventListener("click", () => {
+      currentMonday.setDate(currentMonday.getDate() - 7);
+      renderWeek();
+    });
+
+    nextWeekBtn.addEventListener("click", () => {
+      currentMonday.setDate(currentMonday.getDate() + 7);
+      renderWeek();
+    });
+
     nameInput.addEventListener("input", updateSubmitState);
     discordInput.addEventListener("input", updateSubmitState);
 
@@ -336,16 +525,22 @@
       try {
         const result = await postApi({
           action: "reserve",
-          date: dateInput.value,
+          date: selectedDate,
           time: selectedTime,
           name: nameInput.value.trim(),
           discord: discordInput.value.trim()
         });
 
-        showStatus("ok", `Zarezerwowano termin: ${dateInput.value} o ${selectedTime}.` + (result && result.id ? `\nID: ${result.id}` : ""));
+        showStatus(
+          "ok",
+          `Zarezerwowano termin: ${selectedDate} o ${selectedTime}.` +
+          (result && result.id ? `\nID: ${result.id}` : "")
+        );
         nameInput.value = "";
         discordInput.value = "";
-        await loadSlots();
+        selectedTime = "";
+        await loadSlots(selectedDate);
+        updateSubmitState();
       } catch (err) {
         showStatus("err", err.message || String(err));
         updateSubmitState();
@@ -359,14 +554,14 @@
         return;
       }
 
-      adminListBox.innerHTML = `<div class="muted" style="margin-top:10px;">Pobieranie rezerwacji...</div>`;
+      adminListBox.innerHTML = `<div class="hint" style="margin-top: 10px; margin-bottom: 0;">Pobieranie rezerwacji...</div>`;
 
       try {
         const list = await postApi({ action: "adminList", pin });
         const bookings = Array.isArray(list) ? list : [];
 
         if (bookings.length === 0) {
-          adminListBox.innerHTML = `<div class="muted" style="margin-top:10px;">Brak aktywnych rezerwacji.</div>`;
+          adminListBox.innerHTML = `<div class="hint" style="margin-top: 10px; margin-bottom: 0;">Brak aktywnych rezerwacji.</div>`;
           return;
         }
 
@@ -376,7 +571,7 @@
           row.className = "booking-item";
 
           const info = document.createElement("div");
-          info.innerHTML = `<strong>${item.date || ""} ${item.time || ""}</strong> — ${item.name || ""} (${item.discord || ""})<br><span class="muted">ID: ${item.id || ""}</span>`;
+          info.innerHTML = `<strong>${item.date || ""} ${item.time || ""}</strong> — ${item.name || ""} (${item.discord || ""})<br><span class="hint" style="margin:0;">ID: ${item.id || ""}</span>`;
 
           const delBtn = document.createElement("button");
           delBtn.type = "button";
@@ -387,7 +582,7 @@
               await postApi({ action: "cancelBooking", pin, id: item.id });
               showStatus("ok", `Anulowano rezerwację (${item.id}).`);
               await loadAdminBookings();
-              if (dateInput.value) await loadSlots();
+              if (selectedDate) await loadSlots(selectedDate);
             } catch (err) {
               showStatus("err", err.message || String(err));
             }
@@ -404,6 +599,8 @@
     }
 
     loadAdminBtn.addEventListener("click", loadAdminBookings);
+
+    renderWeek();
   </script>
 </body>
 </html>
